@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INOD</title>
+  <link rel="icon" type="image/x-icon" href="inod-logo.ico">
+  <style>
+    :root {
+      --blue: #17365f;
+      --blue-dark: #102844;
+      --blue-top: #103a72;
+      --gold: #d6aa1f;
+      --gold-light: #efc953;
+      --ink: #151515;
+      --panel: #eeeeee;
+      --white: #ffffff;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--white);
+      font-family: var(--serif);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+
+    .topbar {
+      height: 28px;
+      background: var(--blue-top);
+      color: var(--gold-light);
+      font: 700 13px var(--sans);
+      text-transform: uppercase;
+    }
+    .topbar-inner,
+    .nav-inner,
+    .content {
+      width: min(1180px, calc(100% - 34px));
+      margin: 0 auto;
+    }
+    .topbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 32px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--blue);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .22);
+    }
+    .nav-inner {
+      min-height: 94px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .logo {
+      width: 74px;
+      height: 74px;
+      
+      flex: 0 0 auto;
+    }
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 48px);
+      color: var(--gold-light);
+      font: 800 14px var(--sans);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .nav a:hover,
+    .topbar a:hover { color: #fff; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(239, 201, 83, .45);
+      background: transparent;
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+    }
+    .menu-btn { display: none; }
+    .search-panel {
+      display: none;
+      position: absolute;
+      inset: auto 0 0 0;
+      transform: translateY(100%);
+      background: var(--blue-dark);
+      padding: 16px;
+    }
+    .search-panel.open { display: block; }
+    .search-panel form {
+      display: flex;
+      gap: 10px;
+      width: min(760px, calc(100% - 20px));
+      margin: 0 auto;
+    }
+    .search-panel input {
+      flex: 1;
+      border: 0;
+      padding: 12px;
+      font: 16px var(--sans);
+    }
+
+    .gold-btn,
+    .search-panel button {
+      display: inline-block;
+      border: 0;
+      background: var(--gold);
+      color: #111;
+      padding: 9px 13px;
+      font: 900 14px var(--sans);
+      text-transform: uppercase;
+    }
+    .gold-btn:hover,
+    .search-panel button:hover { background: var(--gold-light); }
+    .outline-btn {
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,.9);
+      color: #fff;
+      padding: 10px 14px;
+      font: 800 14px var(--sans);
+      text-transform: uppercase;
+      background: rgba(0,0,0,.2);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 500px;
+      overflow: hidden;
+      background: #071728;
+      color: white;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background-size: cover;
+      background-position: center;
+      transition: opacity .5s ease;
+    }
+    .slide.active { opacity: 1; }
+    .slide:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(5,16,31,.55), rgba(5,16,31,.15), rgba(5,16,31,.46));
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      min-height: 500px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 50px 80px;
+    }
+    .hero h1 {
+      margin: 0;
+      max-width: 820px;
+      font-size: clamp(42px, 6vw, 74px);
+      line-height: .98;
+      text-transform: uppercase;
+      text-shadow: 0 3px 16px rgba(0,0,0,.55);
+    }
+    .hero-copy a {
+      display: inline-block;
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 20px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.55);
+    }
+    .arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      width: 70px;
+      height: 70px;
+      transform: translateY(-50%);
+      border: 3px solid white;
+      border-radius: 50%;
+      background: rgba(0,0,0,.12);
+      color: white;
+      font-size: 48px;
+      line-height: 1;
+    }
+    .prev { left: max(20px, calc((100vw - 1180px) / 2)); }
+    .next { right: max(20px, calc((100vw - 1180px) / 2)); }
+    .dots {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 9px;
+    }
+    .dots button {
+      width: 36px;
+      height: 5px;
+      border: 0;
+      background: rgba(255,255,255,.58);
+    }
+    .dots button.active { background: #fff; }
+
+    .section {
+      padding: clamp(44px, 7vw, 78px) 0;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(190px, .7fr) minmax(320px, 1.55fr);
+      align-items: center;
+      gap: clamp(34px, 8vw, 118px);
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(34px, 4vw, 54px);
+      line-height: .94;
+      text-transform: uppercase;
+    }
+    .copy {
+      max-width: 720px;
+      font-size: clamp(18px, 2vw, 22px);
+    }
+    .copy p { margin: 0 0 22px; }
+
+    .careers {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      background: var(--panel);
+    }
+    .careers-img {
+      min-height: 340px;
+      background: url("width_1600.png") center/cover;
+    }
+    .careers-text {
+      display: flex;
+      align-items: center;
+      padding: clamp(34px, 5vw, 58px);
+    }
+    .rule {
+      border-left: 4px solid var(--gold);
+      padding-left: 20px;
+      max-width: 550px;
+      font-size: 18px;
+    }
+    .rule h2 {
+      margin-bottom: 14px;
+      font-size: clamp(32px, 3vw, 44px);
+    }
+
+    .story {
+      min-height: 600px;
+      display: grid;
+      align-items: center;
+      color: white;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,.76)),
+        url("story.png") center/cover;
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: .9fr 1fr;
+      gap: clamp(28px, 7vw, 84px);
+      align-items: center;
+    }
+    .big-seal {
+      width: min(430px, 80vw);
+      aspect-ratio: 1;
+      justify-self: center;
+    }
+    .story-copy {
+      max-width: 560px;
+      font-size: 20px;
+      text-shadow: 0 2px 12px rgba(0,0,0,.6);
+    }
+    .story-copy h2 { font-size: clamp(40px, 5vw, 62px); }
+
+    .framework { border-bottom: 4px solid #222; }
+    .headlines { padding: clamp(44px, 7vw, 74px) 0 58px; }
+    .news-grid {
+      margin: 34px 0 38px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(20px, 3.4vw, 34px);
+    }
+    .card {
+      min-height: 290px;
+      display: grid;
+      grid-template-rows: 190px auto;
+      background: var(--blue);
+      color: white;
+      border: 1px solid #d5d9de;
+      box-shadow: 0 8px 18px rgba(0,0,0,.1);
+      overflow: hidden;
+    }
+    .card-img { background-size: cover; background-position: center; }
+    .card-body {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      border-top: 4px solid white;
+    }
+    .card h3 {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 17px;
+      line-height: 1.12;
+    }
+    .extra {
+      display: none;
+      margin: 0;
+      padding: 0 14px 12px;
+      color: rgba(255,255,255,.85);
+      font-size: 14px;
+    }
+    .card.open .extra { display: block; }
+    .read {
+      display: grid;
+      grid-template-columns: 1fr 32px;
+      border-top: 1px solid rgba(255,255,255,.32);
+      font: 900 13px var(--sans);
+      text-transform: uppercase;
+    }
+    .read a,
+    .read button {
+      border: 0;
+      background: transparent;
+      color: white;
+      text-align: left;
+      padding: 8px 10px;
+      font: inherit;
+      text-transform: inherit;
+    }
+    .read button {
+      display: grid;
+      place-items: center;
+      border-left: 1px solid rgba(255,255,255,.45);
+      padding: 0;
+    }
+
+    .tribute {
+      min-height: 440px;
+      display: grid;
+      place-items: center;
+      padding: 60px 17px;
+      text-align: center;
+      color: white;
+      background:
+        linear-gradient(rgba(8,22,39,.62), rgba(8,22,39,.68)),
+        url("oldimg.png") center/cover;
+    }
+    .tribute-inner {
+      max-width: 850px;
+      text-shadow: 0 2px 14px rgba(0,0,0,.58);
+    }
+    .mini-seal {
+      width: 155px;
+      height: 155px;
+      margin: 0 auto 18px;
+      font-size: 22px;
+    }
+    .tribute p {
+      margin: 14px auto 22px;
+      font-size: 20px;
+    }
+
+    footer {
+      background: var(--blue);
+      color: white;
+      font-family: var(--sans);
+    }
+    .footer-inner {
+      width: min(1180px, calc(100% - 34px));
+      min-height: 82px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+    }
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .footer-actions a {
+      background: var(--gold);
+      color: #111;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .connect {
+      text-align: center;
+      color: rgba(255,255,255,.82);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+    .socials {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .socials a {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 50%;
+      font-weight: 800;
+    }
+    .footer-name {
+      justify-self: end;
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(4, 12, 22, .68);
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: min(560px, 100%);
+      background: white;
+      border-top: 8px solid var(--gold);
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.3);
+      font-family: var(--sans);
+    }
+    .modal-box h2 {
+      margin-bottom: 10px;
+      font-family: var(--serif);
+      font-size: 32px;
+    }
+    .modal-box p { color: #5d6570; line-height: 1.45; }
+    .modal-box label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+    .modal-box input,
+    .modal-box textarea {
+      width: 100%;
+      border: 1px solid #b8bec7;
+      padding: 11px;
+      font: inherit;
+    }
+    .modal-box textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .light-btn {
+      border: 1px solid #596270;
+      background: white;
+      color: #111;
+      padding: 9px 13px;
+      font: 900 14px var(--sans);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 930px) {
+      .nav-inner { grid-template-columns: 1fr auto auto; }
+      .menu-btn { display: grid; }
+      .nav {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        background: var(--blue-dark);
+        padding: 10px 20px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+      .nav.open { display: flex; }
+      .nav a {
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(255,255,255,.14);
+      }
+      .split,
+      .careers,
+      .story-grid { grid-template-columns: 1fr; }
+      .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-inner {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 18px 0;
+      }
+      .footer-name { justify-self: center; }
+    }
+
+    @media (max-width: 620px) {
+      .topbar-inner { justify-content: center; gap: 18px; }
+      .brand { font-size: 13px; }
+      .logo { width: 58px; height: 58px; }
+      .hero { min-height: 430px; }
+      .hero-copy {
+        min-height: 430px;
+        padding: 46px 24px 86px;
+      }
+      .arrow {
+        top: auto;
+        bottom: 34px;
+        width: 54px;
+        height: 54px;
+        font-size: 36px;
+        transform: none;
+      }
+      .prev { left: 18px; }
+      .next { right: 18px; }
+      .search-panel form { flex-direction: column; }
+      .news-grid { grid-template-columns: 1fr; }
+      .card { grid-template-rows: 180px auto; }
+      .careers-img { min-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a href="#contact" data-modal="contact">Contact</a>
+      <a href="#report" data-modal="report">Report Information</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <img src="inod-logo.png" class="logo"></img>
+        <span>International<br>Organization of<br>Defense</span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#today">Today's INOD</a>
+        <a href="#about">About Us</a>
+        <a href="#headlines">Headlines</a>
+        <a href="#involved">Be Involved</a>
+      </nav>
+
+      <button class="icon-btn" id="searchToggle" aria-label="Search">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m21 21-4.3-4.3m2-5.2a7.2 7.2 0 1 1-14.4 0 7.2 7.2 0 0 1 14.4 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="search-panel" id="searchPanel">
+      <form id="searchForm">
+        <input id="searchInput" type="search" placeholder="Search INOD" aria-label="Search INOD">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="today">
+      <div class="slide active" style="background-image:url('width_2400.png')"></div>
+      <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=80')"></div>
+      <div class="slide" style="background-image:url('jet.jpg')"></div>
+      <button class="arrow prev" data-dir="-1" aria-label="Previous slide">&lsaquo;</button>
+      <button class="arrow next" data-dir="1" aria-label="Next slide">&rsaquo;</button>
+      <div class="hero-copy">
+        <div>
+          <h1>To Safeguard the Global Order</h1>
+          <a href="#about">Our Mission and Vision &gt;&gt;</a>
+        </div>
+      </div>
+      <div class="dots" id="dots" aria-label="Slide controls"></div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="content split">
+        <h2>Our<br>Founding</h2>
+        <div class="copy">
+          <p>We safeguard the world through military readiness.</p>
+          <p>Established by the Allied Powers in 1945, the International Organization of Defense (INOD) is the premier executive authority and sole guarantor of global security for its 194 Member States. Diverging from the passive diplomacy of the League of Nations, the INOD explicitly mandates absolute military readiness, proactive counterterrorism, and robust transnational intelligence coordination to actively enforce peace, protect state sovereignty, and maintain international stability.</p>
+          <a class="gold-btn" href="#story">Learn About Us</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="careers" id="involved">
+      <div class="careers-img" aria-hidden="true"></div>
+      <div class="careers-text">
+        <div class="rule">
+          <h2>Careers</h2>
+          <p>A career at INOD is unlike any other. We are seeking qualified individuals from all backgrounds and professions to support our global safety and security operations. Protect sovereign nations. Ensure international stability. Build a secure future.</p>
+          <p>Explore our open career opportunities today.</p>
+          <a class="gold-btn" href="#contact" data-modal="contact">Join Us Today</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="story" id="story">
+      <div class="content story-grid">
+        <img src="inod-logo.png" class="big-seal"></img>
+        <div class="story-copy">
+          <h2>Our<br>Story</h2>
+          <p>Protecting global security remains at the heart of our mission. Since our founding after the Second World War, the International Organization of Defense has relied on the resourcefulness, courage, and quiet sacrifice of our personnel. Today, we carry on these values to remain the world's premier intergovernmental organization, dedicated to keeping nations safe both now and in the future.</p>
+          <a class="outline-btn" href="#about">Discover Our Story</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section framework">
+      <div class="content split">
+        <h2>Our Structural<br>Framework</h2>
+        <div class="copy">
+          <p>We operate effectively under any circumstances.</p>
+          <p>The International Organization of Defense operates through a decentralized yet highly integrated network of administrative and functional bodies. Established under the INOD Charter of 1945, these Directorates maintain the structural framework required to uphold global collective security, standardize defensive operations, and manage transnational biosecurity and humanitarian crises.</p>
+          <a class="gold-btn" href="#headlines">Learn More</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="headlines" id="headlines">
+      <div class="content">
+        <h2>Global<br>Headlines</h2>
+        <div class="news-grid">
+          <article class="card">
+            <div class="card-img" style="background-image:url('article1.png')"></div>
+            <div class="card-body">
+              <h3>Global stock trade is greatly affected by recent conflict in the Arabian Peninsula</h3>
+              <p class="extra">Market observers cite port closures, convoy delays, and expanded defense contracts as the chief drivers of volatility.</p>
+              <div class="read"><a href="#">Read More</a><button type="button">+</button></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-img" style="background-image:url('article2.png')"></div>
+            <div class="card-body">
+              <h3>Kids are vaping during classes, IDGH officials concerned about child safety</h3>
+              <p class="extra">The Directorate of Global Health is reviewing school safety guidance with regional authorities and family services.</p>
+              <div class="read"><a href="#">Read More</a><button type="button">+</button></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-img" style="background-image:url('article3.png')"></div>
+            <div class="card-body">
+              <h3>Terrorism explodes in popularity due to internet ignorance</h3>
+              <p class="extra">Analysts warn that low-literacy media environments have made extremist recruitment harder to disrupt.</p>
+              <div class="read"><a href="#">Read More</a><button type="button">+</button></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-img" style="background-image:url('article4.jpg')"></div>
+            <div class="card-body">
+              <h3>Rose Engine announced possible Signalis musical</h3>
+              <p class="extra">Cultural affairs officers are tracking the announcement after unexpected attention from defense personnel and students.</p>
+              <div class="read"><a href="#">Read More</a><button type="button">+</button></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-img" style="background-image:url('article5.png')"></div>
+            <div class="card-body">
+              <h3>PMCs thrive with the new rising conflicts around Africa and the Arabian Peninsula</h3>
+              <p class="extra">INOD monitors have requested expanded disclosure rules for contractors operating near protected corridors.</p>
+              <div class="read"><a href="#">Read More</a><button type="button">+</button></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-img" style="background-image:url('article6.png')"></div>
+            <div class="card-body">
+              <h3>Communism still an issue even after the Cold War</h3>
+              <p class="extra">Regional briefings describe renewed ideological friction in post-industrial states and frontier municipalities.</p>
+              <div class="read"><a href="#">Read More</a><button type="button">+</button></div>
+            </div>
+          </article>
+        </div>
+        <a class="gold-btn" href="#headlines">Read More Headlines</a>
+      </div>
+    </section>
+
+    <section class="tribute">
+      <div class="tribute-inner">
+        <img src="inod-logo.png" class="mini-seal"></img>
+        <h2>Honoring the<br>Founding of INOD</h2>
+        <p>As we mark the 77th anniversary of our founding, we recognize the transition from past passive diplomatic efforts to our current mandate. Today, the International Organization of Defense actively enforces peace, protects state sovereignty, and maintains international stability through military readiness, proactive counterterrorism, and robust transnational intelligence coordination.</p>
+        <a class="gold-btn" href="#about">Learn More</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="footer-inner">
+      <div class="footer-actions">
+        <a href="#contact" data-modal="contact">Contact</a>
+        <a href="#report" data-modal="report">Report Information</a>
+      </div>
+      <div class="connect">
+        Connect with INOD
+        <div class="socials">
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Facebook">F</a>
+          <a href="#" aria-label="X">X</a>
+          <a href="#" aria-label="LinkedIn">in</a>
+          <a href="#" aria-label="Video">▶</a>
+          <a href="#" aria-label="Telegram">↗</a>
+        </div>
+      </div>
+      <div class="footer-name">International Organization of Defense</div>
+    </div>
+  </footer>
+
+  <div class="modal" id="contactModal">
+    <div class="modal-box">
+      <h2>Contact INOD</h2>
+      <p>Use this secure contact form for general questions, careers, and public affairs requests.</p>
+      <form>
+        <label>Name</label><input type="text">
+        <label>Email</label><input type="email">
+        <label>Message</label><textarea></textarea>
+        <div class="modal-actions">
+          <button class="light-btn" type="button" data-close>Close</button>
+          <button class="gold-btn" type="submit">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="reportModal">
+    <div class="modal-box">
+      <h2>Report Information</h2>
+      <p>Submit urgent details involving threats to sovereignty, terrorism, biosecurity, or international stability.</p>
+      <form>
+        <label>Subject</label><input type="text">
+        <label>Region</label><input type="text">
+        <label>Information</label><textarea></textarea>
+        <div class="modal-actions">
+          <button class="light-btn" type="button" data-close>Close</button>
+          <button class="gold-btn" type="submit">Send Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const nav = document.querySelector("#nav");
+    const menuToggle = document.querySelector("#menuToggle");
+    const searchToggle = document.querySelector("#searchToggle");
+    const searchPanel = document.querySelector("#searchPanel");
+    const searchForm = document.querySelector("#searchForm");
+    const searchInput = document.querySelector("#searchInput");
+    const slides = [...document.querySelectorAll(".slide")];
+    const dots = document.querySelector("#dots");
+    let current = 0;
+    let timer;
+
+    slides.forEach((slide, index) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Show slide ${index + 1}`);
+      dot.addEventListener("click", () => {
+        setSlide(index);
+        startTimer();
+      });
+      dots.appendChild(dot);
+    });
+
+    function setSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => slide.classList.toggle("active", slideIndex === current));
+      [...dots.children].forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === current));
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => setSlide(current + 1), 7000);
+    }
+
+    document.querySelectorAll(".arrow").forEach(button => {
+      button.addEventListener("click", () => {
+        setSlide(current + Number(button.dataset.dir));
+        startTimer();
+      });
+    });
+
+    menuToggle.addEventListener("click", () => nav.classList.toggle("open"));
+
+    searchToggle.addEventListener("click", () => {
+      searchPanel.classList.toggle("open");
+      if (searchPanel.classList.contains("open")) searchInput.focus();
+    });
+
+    searchForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) return;
+      const match = [...document.querySelectorAll("h1,h2,h3,p,a")].find(el => el.textContent.toLowerCase().includes(query));
+      if (match) match.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.querySelectorAll(".read button").forEach(button => {
+      button.addEventListener("click", () => {
+        const card = button.closest(".card");
+        card.classList.toggle("open");
+        button.textContent = card.classList.contains("open") ? "-" : "+";
+      });
+    });
+
+    function openModal(kind) {
+      document.querySelector(kind === "report" ? "#reportModal" : "#contactModal").classList.add("open");
+    }
+
+    document.querySelectorAll("[data-modal]").forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        openModal(link.dataset.modal);
+      });
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => button.closest(".modal").classList.remove("open"));
+    });
+
+    document.querySelectorAll(".modal").forEach(modal => {
+      modal.addEventListener("click", event => {
+        if (event.target === modal) modal.classList.remove("open");
+      });
+      modal.querySelector("form").addEventListener("submit", event => {
+        event.preventDefault();
+        modal.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".modal.open").forEach(modal => modal.classList.remove("open"));
+        searchPanel.classList.remove("open");
+      }
+    });
+
+    setSlide(0);
+    startTimer();
+  </script>
+</body>
+</html>
